@@ -14,6 +14,14 @@ from sqlalchemy.exc import SQLAlchemyError
 app = Flask(__name__)
 
 
+from fantasy_routes import fantasy_bp
+from player_routes import player_bp
+
+app.register_blueprint(fantasy_bp)
+app.register_blueprint(player_bp)
+
+
+
 @lru_cache(maxsize=1)
 def get_engine():
     """Configure the connection pool without opening a connection at import."""
