@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ roster.team_name }}</title>
+</head>
+<body>
+    <a href="/rosters">Back to Rosters</a>
+
+    <h1>{{ roster.team_name }}</h1>
+    <p>Manager: {{ roster.manager_name }}</p>
+    <p>League: {{ roster.league_name }}</p>
+
+    <h2>Players</h2>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Name</th>
+            <th>Position</th>
+            <th>Health</th>
+            <th>Fantasy Points</th>
+        </tr>
+
+        {% for player in players %}
+        <tr>
+            <td>{{ player.name }}</td>
+            <td>{{ player.position }}</td>
+            <td>{{ player.health_status }}</td>
+            <td>{{ player.current_fantasy_points }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

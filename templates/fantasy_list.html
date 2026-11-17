@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }}</title>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+
+    <nav>
+        <a href="/leagues">Leagues</a> |
+        <a href="/managers">Managers</a> |
+        <a href="/rosters">Rosters</a>
+    </nav>
+
+    <hr>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                {% for column in columns %}
+                    <th>{{ column }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    {% for column in columns %}
+                        <td>
+                            {% if title == "Fantasy Rosters" and column == "roster_name" %}
+                                <a href="{{ url_for('fantasy.roster_detail', roster_id=row.roster_id) }}">
+                                    {{ row[column] }}
+                                </a>
+                            {% else %}
+                                {{ row[column] }}
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

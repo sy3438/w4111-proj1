@@ -50,7 +50,9 @@ def before_request():
     g.conn = None
     g.database_error = None
     g.database_configured = bool(os.environ.get("DB_USER") and os.environ.get("DB_PASSWORD"))
-    if request.endpoint not in {"index", "add", "initialize", "database_check"}:
+    if request.endpoint not in {
+        "index", "add", "initialize", "database_check"
+    } and request.blueprint not in {"fantasy", "player"}:
         return
     if not g.database_configured:
         g.database_error = "Database credentials are not configured yet. Follow the Cloud Run setup guide."
