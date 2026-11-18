@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Roster Snapshots</title>
+</head>
+<body>
+    <a href="{{ url_for('fantasy.roster_detail',
+                        roster_id=roster.roster_id) }}">
+        Back to Roster
+    </a>
+
+    <h1>Snapshots for {{ roster.team_name }}</h1>
+    <p>League: {{ roster.league_name }}</p>
+
+    <h2>Create Snapshot</h2>
+
+    <form method="POST"
+          action="{{ url_for('fantasy.create_roster_snapshot',
+                             roster_id=roster.roster_id) }}">
+
+        <label>Season:</label>
+        <input type="number" name="season"
+               value="{{ roster.season }}"
+               min="1900" max="2100" required>
+
+        <label>Week:</label>
+        <select name="week" required>
+            {% for week in range(1, 19) %}
+            <option value="{{ week }}">
+                Week {{ week }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Save Snapshot</button>
+    </form>
+
+    <h2>Historical Snapshots</h2>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Snapshot ID</th>
+                <th>Season</th>
+                <th>Week</th>
+                <th>Captured At</th>
+                <th>Players</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for snapshot in snapshots %}
+            <tr>
+                <td>{{ snapshot.snapshot_id }}</td>
+                <td>{{ snapshot.season }}</td>
+                <td>{{ snapshot.week }}</td>
+                <td>{{ snapshot.captured_at }}</td>
+                <td>{{ snapshot.player_count }}</td>
+                <td>
+                    <a href="{{ url_for('fantasy.snapshot_detail',
+                                      snapshot_id=snapshot.snapshot_id) }}">
+                        View Snapshot
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">No snapshots available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

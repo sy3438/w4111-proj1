@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Fantasy Roster</title>
+</head>
+<body>
+    <a href="/rosters">Back to Rosters</a>
+
+    <h1>Create Fantasy Roster</h1>
+
+    <form method="POST" action="{{ url_for('fantasy.create_roster') }}">
+        <p>
+            <label>Roster Name:</label>
+            <input type="text" name="roster_name" required>
+        </p>
+
+        <p>
+            <label>Team Name:</label>
+            <input type="text" name="team_name" required>
+        </p>
+
+        <p>
+            <label>Manager:</label>
+            <select name="manager_id" required>
+                {% for manager in managers %}
+                <option value="{{ manager.manager_id }}">
+                    {{ manager.manager_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label>Fantasy League:</label>
+            <select name="league_id" required>
+                {% for league in leagues %}
+                <option value="{{ league.league_id }}">
+                    {{ league.league_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <button type="submit">Create Roster</button>
+    </form>
+</body>
+</html>
