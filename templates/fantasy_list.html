@@ -10,10 +10,21 @@
     <nav>
         <a href="/leagues">Leagues</a> |
         <a href="/managers">Managers</a> |
-        <a href="/rosters">Rosters</a>
+        <a href="/rosters">Rosters</a> |
+        <a href="{{ url_for('fantasy.roster_rankings') }}">
+            Roster Rankings
+        </a>
     </nav>
 
     <hr>
+
+    {% if title == "Fantasy Rosters" %}
+        <p>
+            <a href="{{ url_for('fantasy.create_roster') }}">
+                + Create New Roster
+            </a>
+        </p>
+    {% endif %}
 
     <table border="1" cellpadding="8">
         <thead>
