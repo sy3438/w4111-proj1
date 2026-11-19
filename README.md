@@ -7,13 +7,13 @@
 
 ## Project Overview
 
-Our Part 3 web application is a fantasy football database built using Python 3.14.6, Flask, PostgreSQL, and Google Cloud Run. The application is based on the course's Flask starter code and uses SQLAlchemy connections with explicit, parameterized SQL queries rather than an ORM.
+Our Part 3 web application is a fantasy football database built using Python 3.14, Flask, PostgreSQL, and Google Cloud Run. The application is based on the course's Flask starter code and uses SQLAlchemy connections with explicit, parameterized SQL queries rather than an ORM.
 
 The application allows users to explore NFL players, teams, games, and player statistics, as well as manage fantasy football rosters across multiple leagues. It also supports player comparisons, statistical filtering, roster rankings, and historical snapshots.
 
 ## Implemented Functionality
 
-We implemented the main functionality described in our original Part 1 proposal.
+We implemented the functionality described in our original Part 1 proposal, along with several additional features.
 
 ### NFL Players, Teams, and Games
 
@@ -21,18 +21,21 @@ We implemented the main functionality described in our original Part 1 proposal.
 - Filter players by position, NFL team, and health status.
 - Sort players by statistical performance, including fantasy points.
 - View individual player profiles containing team information, position, health status, and fantasy points.
-- View NFL teams and their associated players.
+- View NFL teams and their associated players and schedules.
 - Browse NFL games, including dates, venues, opponents, and game statistics.
+- View game box scores showing player statistics and team totals.
 - View player performance statistics such as yards, touchdowns, fantasy points, and average points per game.
-- Compare multiple players based on their statistics.
+- Compare up to six players over a selected range of weeks, including a week-by-week fantasy points comparison.
 
 ### Historical Player Statistics
 
 - View individual player game logs.
-- Filter game logs by season and a selected range of weeks.
+- Filter game logs by season and a selected range of weeks, including the last two to five games within a range.
+- View season-to-date cumulative statistics alongside game logs.
 - Select a specific season and week to view a player's point-in-time snapshot.
 - Display the player's team, opponent, health status, yards, touchdowns, and fantasy points for the selected week.
 - Calculate cumulative statistics and fantasy points through the selected week.
+- Display overall and position-based player rankings using cumulative statistics.
 - Navigate between historical weeks to compare performance over time.
 
 ### Fantasy Leagues, Managers, and Rosters
@@ -57,9 +60,17 @@ We implemented the main functionality described in our original Part 1 proposal.
 
 ### Additional Functionality
 
-In addition to the main features from our proposal, we implemented an expanded player comparison interface, additional statistical sorting and filtering options, roster management operations, and sample data to demonstrate the application's functionality.
+Beyond our original proposal, we implemented several additional features:
 
-Our application covers the major functionality described in Part 1. Historical statistics are limited to the games and player performances recorded in our database rather than a complete real-world NFL season.
+- Compare up to six players side by side, with a week-by-week fantasy points grid.
+- View top performers for individual weeks, with filters for position, team, and health status.
+- Add new NFL players and update player team or health information.
+- Record and delete player statistics for individual games.
+- View detailed game box scores and team totals.
+- Create and delete fantasy rosters, manage roster membership, and view league rankings.
+- Add demonstration data to make the application's features easier to explore.
+
+We implemented the functionality described in our Part 1 User Interaction Plan. Historical statistics are limited to the games and player performances recorded in our database rather than a complete real-world NFL season.
 
 ## Two Interesting Database Operations
 
@@ -67,46 +78,84 @@ Our application covers the major functionality described in Part 1. Historical s
 
 The Player Point-in-Time Snapshot page allows users to view an NFL player's historical performance for a specific season and week.
 
-Users select a season and week using dropdown menus and click the "View Snapshot" button. These inputs are passed to Flask, which executes parameterized SQL queries to retrieve the player's statistics for the selected week.
+Users select a season and week from dropdown menus on the player's page. These selections are passed to Flask and used as bound parameters in SQL queries.
 
-The queries join multiple tables, including `PLAYER`, `PLAYER_STATISTICS`, `GAME`, and `NFL_TEAM`, to display the player's team, opponent, health status, yards, touchdowns, and fantasy points for that week.
+The page performs several interesting database operations:
 
-The application also uses SQL aggregate functions such as `SUM` and `COUNT` to calculate cumulative statistics through the selected week, including total yards, touchdowns, games played, and fantasy points.
+1. **Historical player information:** The application joins `PLAYER_STATISTICS`, `GAME`, and `NFL_TEAM` to retrieve the player's statistics, team, opponent, and health status for the selected week. The team and health information come from the historical stat line rather than the player's current information, allowing the snapshot to reflect the player's situation at that time.
 
-We find this operation interesting because it combines multiple related tables, temporal filtering, and aggregation to reconstruct a player's performance at a particular point in the season.
+2. **Handling weeks without games:** If the player has no recorded game during the selected week, another query retrieves the most recent earlier stat line to determine the player's last recorded team and health status.
+
+3. **Cumulative statistics and rankings:** A Common Table Expression (CTE) calculates cumulative yards, touchdowns, and fantasy points through the selected week. Window functions such as `RANK()` and `RANK() OVER (PARTITION BY position)` calculate the player's overall and position-specific rankings.
+
+We find this operation interesting because it combines multiple table joins, historical filtering, aggregation, and window functions to reconstruct a player's performance at a particular point in the season. Calculating rankings also requires considering the statistics of other players before selecting the requested player's result.
 
 ### 2. Fantasy Roster and Historical Snapshot Pages (`/rosters/<roster_id>` and `/rosters/<roster_id>/snapshots`)
 
-The Fantasy Roster page allows users to view and manage players belonging to a fantasy roster. Users can add or remove players through the interface, triggering SQL `INSERT` and `DELETE` operations on the `ROSTER_PLAYER` relationship table.
+The Fantasy Roster page allows users to view and manage the players belonging to a fantasy roster.
 
-The page also allows users to sort and filter players based on position, fantasy points, yards, and touchdowns. These selections trigger SQL queries using filtering, joins, aggregation, and ordering.
+Users can add or remove players through the interface, triggering SQL `INSERT` and `DELETE` operations on the `ROSTER_PLAYER` relationship table. The application also enforces constraints preventing a player from belonging to multiple rosters in the same fantasy league.
 
-From the Historical Snapshots page, users can select a season and week and click "Create Snapshot." This triggers a transaction that inserts a record into `ROSTER_SNAPSHOT` and copies the roster's current player memberships into `SNAPSHOT_PLAYER`.
+Users can sort and filter roster players by position, fantasy points, yards, and touchdowns. These selections affect SQL queries that use joins, filtering, aggregation, and ordering to produce the requested results.
 
-Users can then view saved snapshots, where SQL joins and aggregate functions calculate cumulative player statistics and fantasy points through the selected week.
+The Historical Snapshots page allows users to select a season and week and create a saved snapshot of their roster.
 
-We find these operations interesting because they combine database constraints, multiple related tables, transactions, and aggregation to support both current roster management and preserved historical roster membership. Even when players are removed from an active roster, previously created snapshots retain their original player memberships.
+When the user creates a snapshot, the application performs related database operations:
+
+1. Inserts a new record into `ROSTER_SNAPSHOT` containing the selected season and week.
+2. Copies the roster's current player memberships into `SNAPSHOT_PLAYER`.
+3. Retrieves saved snapshots using SQL joins and aggregation to calculate each player's cumulative statistics and the roster's total fantasy points through the selected week.
+
+These operations preserve the membership of a roster at the time the snapshot is created, even if the active roster is modified afterward.
+
+We find these pages interesting because they combine database constraints, relationship tables, transactions, and aggregate queries to support both active roster management and historical roster comparisons.
+
+## SQL Injection Prevention
+
+Our application uses explicitly written SQL queries executed through SQLAlchemy's `text()` function rather than ORM functionality.
+
+User-provided values are passed through bound parameters instead of being directly concatenated into SQL query strings. Sorting options are selected from predefined allowed values, and numeric inputs are validated before being used.
+
+These practices help prevent SQL injection vulnerabilities while allowing the application to support dynamic filtering, sorting, and database updates.
 
 ## AI Tool Usage
 
-We used generative AI tools, including ChatGPT, as development assistants throughout parts of the project.
+We used generative AI tools, including **ChatGPT and Claude Code (Opus 5.5)**, to assist with developing and testing portions of our application.
 
-AI assistance was used for the following tasks:
+### ChatGPT
 
-- **HTML and CSS:** Helping design and style the application's web pages, including navigation, forms, tables, and overall layout.
-- **Flask routing:** Assisting with the implementation and organization of Flask routes, request handling, form submissions, and integration between the frontend and database.
-- **SQL queries:** Helping construct, refine, and debug more complicated SQL queries involving multiple joins, aggregations, filtering, sorting, and historical statistics.
-- **Database operations:** Assisting with implementing roster creation, player membership changes, and historical snapshot functionality.
-- **Debugging and testing:** Helping identify errors, troubleshoot application behavior, review edge cases, and suggest ways to verify functionality.
-- **Documentation:** Assisting with organizing and writing portions of the project documentation.
+ChatGPT was used to assist with the fantasy football roster functionality and general application development, including:
 
-AI-generated suggestions and code were reviewed, adapted, and tested as part of our development process. We remained responsible for the application's implementation, database design, functionality, and compliance with the project requirements.
+- **Flask routing:** Implementing and organizing routes for fantasy leagues, managers, rosters, rankings, and historical snapshots.
+- **SQL queries:** Constructing, refining, and debugging queries involving joins, aggregation, filtering, sorting, and historical statistics.
+- **Database operations:** Implementing roster creation, roster membership updates, and snapshot functionality.
+- **HTML and CSS:** Assisting with the application's web pages, navigation, forms, tables, and styling.
+- **Debugging and testing:** Troubleshooting errors, reviewing edge cases, and verifying application behavior.
+- **Documentation:** Organizing and writing portions of the README and other project documentation.
+
+### Claude Code (Opus 5.5)
+
+Victor used Claude Code after preparing detailed descriptions of the functionality he wanted to implement.
+
+Claude Code assisted with:
+
+- Writing portions of `player_routes.py`, including NFL player, team, game, and statistical functionality.
+- Implementing NFL-related HTML templates and the shared application layout and stylesheet.
+- Creating additional demonstration data in `sql/demo_data.sql`.
+- Writing and testing code in the `tests/` directory.
+- Testing the application against a local PostgreSQL copy of the database, including unusual and potentially malicious inputs to check for SQL injection vulnerabilities and application errors.
+
+Victor also manually brainstormed and worked through unit tests, reviewed the implementation, and committed and merged his changes into the shared repository.
+
+### Review and Responsibility
+
+AI-generated suggestions and code were reviewed, adapted, and tested as part of our development process. Both team members remained responsible for the application's implementation, database design, functionality, and compliance with the project requirements.
 
 All database interactions use explicitly written SQL queries rather than ORM functionality.
 
 ## Getting Started
 
-Follow the Project 1 Part 3 webpage to create your team's private GitHub repository. Then open [`docs/cloud-run-setup.html`](docs/cloud-run-setup.html) for the Console-only setup instructions.
+Follow the Project 1 Part 3 webpage to create your team's private GitHub repository. Then open [`docs/cloud-run-setup.html`](docs/cloud-run-setup.html) for the Google Cloud Run setup instructions.
 
 These instructions continue from the Google Cloud project, proxy key, and PostgreSQL account used for Part 2.
 
@@ -152,7 +201,7 @@ Do not commit:
 | `sql/insert_data.sql` | Part 2 sample data |
 | `sql/demo_data.sql` | Additional players and statistics for the demonstration |
 | `sql/load_demo_data.py` | Loads additional demonstration data using `.env` settings |
-| `tests/` | Unit tests and end-to-end tests |
+| `tests/` | Unit tests and integration tests |
 | `requirements.txt` | Python dependencies |
 | `Procfile` | Gunicorn startup command for Cloud Run |
 | `.python-version` | Python runtime selection |
@@ -178,9 +227,9 @@ Run the test suite using:
 python -m unittest discover -s tests
 ```
 
-The end-to-end tests in `tests/test_integration.py` require a PostgreSQL database where the user can create schemas, such as a local PostgreSQL instance.
+The integration tests in `tests/test_integration.py` require a PostgreSQL database where the user can create schemas, such as a local PostgreSQL instance.
 
-Never run these tests against the class database server.
+**Never run these tests against the class database server.**
 
 Set the environment variables `TEST_DB_USER`, `TEST_DB_PASSWORD`, `TEST_DB_HOST`, `TEST_DB_PORT`, and `TEST_DB_NAME`. Without these settings, the integration tests are skipped.
 
