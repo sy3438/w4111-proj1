@@ -8,7 +8,7 @@ Cloud Run uses Gunicorn through the Procfile.
 import os
 from functools import lru_cache
 
-from flask import Flask, abort, g, jsonify, redirect, request
+from flask import Flask, abort, g, jsonify, redirect, render_template, request
 from sqlalchemy import URL, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -131,7 +131,10 @@ def database_error(error):
     if request.endpoint == "database_check":
         return jsonify(database="unavailable"), 503
 
-    return "A database operation failed. Please try again.", 503
+    return error_page(
+        503, "Something went wrong",
+        "A database operation failed. Please try again.",
+    )
 
 
 @app.errorhandler(503)
@@ -140,7 +143,37 @@ def unavailable(error):
     if request.endpoint == "database_check":
         return jsonify(database="unavailable"), 503
 
-    return g.get("database_error") or "Database unavailable.", 503
+    return error_page(
+        503, "Database unavailable",
+        g.get("database_error") or "The database is unavailable.",
+    )
+
+
+def error_page(code, heading, message):
+    """Render an error in the site's layout instead of a bare page."""
+    return render_template("error.html", heading=heading, message=message), code
+
+
+# Friendly wording when a route did not give its own description.
+CLIENT_ERRORS = {
+    400: ("Invalid request", "Some of the information sent was missing or invalid."),
+    404: ("Page not found", "We could not find that page."),
+    405: ("Not allowed", "That page cannot be opened this way."),
+    409: ("Could not save", "That change conflicts with existing data."),
+}
+
+
+@app.errorhandler(400)
+@app.errorhandler(404)
+@app.errorhandler(405)
+@app.errorhandler(409)
+def client_error(error):
+    """Show client errors, such as the fantasy pages' 409s, in the site layout."""
+    heading, default_message = CLIENT_ERRORS[error.code]
+    custom = error.description != type(error).description
+    return error_page(
+        error.code, heading, error.description if custom else default_message
+    )
 
 
 @app.route("/")

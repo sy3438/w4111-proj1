@@ -1,6 +1,6 @@
-# COMS W4111 Project 1 Flask Starter
+# COMS W4111 Project 1: Fantasy Football Database
 
-This is the course's example Flask webserver, adapted for **Python 3.14.6**
+Our Part 3 web app, built on the course's Flask starter for **Python 3.14.6**
 and **Google Cloud Run**. It uses SQLAlchemy connections and explicit,
 parameterized SQL, not an ORM.
 
@@ -37,25 +37,45 @@ Do **not** commit:
 
 ## Files
 
-| Path                       | Description                            |
-| -------------------------- | -------------------------------------- |
-| `server.py`                | Flask routes and direct SQL examples   |
-| `requirements.txt`         | Python dependencies                    |
-| `Procfile`                 | Gunicorn startup command for Cloud Run |
-| `.python-version`          | Python runtime selection               |
-| `templates/`               | Example HTML templates                 |
-| `static/`                  | Example stylesheet                     |
-| `docs/cloud-run-setup.html`| Setup instructions                     |
-| `tests/test_server.py`     | Tests with mocked database connections |
+| Path                        | Description                                         |
+| --------------------------- | --------------------------------------------------- |
+| `server.py`                 | App setup, database connection, error pages         |
+| `fantasy_routes.py`         | Leagues, managers, rosters, roster snapshots        |
+| `player_routes.py`          | NFL players, teams, games, stats, player snapshots  |
+| `templates/`                | Page templates; every page extends `base.html`      |
+| `static/style.css`          | Shared stylesheet                                   |
+| `sql/schema.sql`            | Our Part 2 schema                                   |
+| `sql/insert_data.sql`       | Our Part 2 data                                     |
+| `sql/demo_data.sql`         | Optional extra players and stat lines for the demo  |
+| `sql/load_demo_data.py`     | Loads `demo_data.sql` using the settings in `.env`  |
+| `tests/`                    | Unit tests and end-to-end tests                     |
+| `requirements.txt`          | Python dependencies                                 |
+| `Procfile`                  | Gunicorn startup command for Cloud Run              |
+| `.python-version`           | Python runtime selection                            |
+| `docs/cloud-run-setup.html` | Setup instructions                                  |
 
-## Example table
+## Extra demo data
 
-The starter does not create tables when imported. If the example test table
-is missing, click **Initialize example table** on the homepage. The button
-disappears once the table exists. No extra setting or deployment is needed.
+With the proxy running and `.env` filled in, run:
 
-Replace the example routes and templates with your own Part 3 application.
-Do not initialize over meaningful existing data.
+```
+python sql/load_demo_data.py
+```
+
+It adds two more players to each NFL team and their stat lines for every
+game. It runs as one transaction and inserts nothing if any of its IDs
+already exist.
+
+## Tests
+
+```
+python -m unittest discover -s tests
+```
+
+The end-to-end tests in `tests/test_integration.py` need a PostgreSQL you
+can create schemas in, such as a local one. Never point them at the class
+server. Set `TEST_DB_USER`, `TEST_DB_PASSWORD`, `TEST_DB_HOST`,
+`TEST_DB_PORT`, and `TEST_DB_NAME`; without them those tests are skipped.
 
 ## Note
 

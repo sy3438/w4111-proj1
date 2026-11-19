@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_forms.html" import season_select, week_select %}
+{% block title %}Compare Players{% endblock %}
+{% block content %}
+<h1>Compare Players</h1>
+
+<form method="GET" action="{{ url_for('player.compare_players') }}">
+    <fieldset>
+        <legend>Choose up to six players</legend>
+        <div class="checkbox-grid">
+        {% for p in everyone %}
+        <label>
+            <input type="checkbox" name="player_id" value="{{ p.player_id }}" {% if p.player_id in chosen %}checked{% endif %}>
+            {{ p.name }} ({{ p.position }}, {{ p.team_name }})
+        </label>
+        {% endfor %}
+        </div>
+    </fieldset>
+    <p class="panel">
+        <label for="season">Season:</label>
+        {{ season_select(seasons, f.season) }}
+        <label for="week_from">Weeks</label>
+        {{ week_select("week_from", f.week_from, max_week) }}
+        <label for="week_to">to</label>
+        {{ week_select("week_to", f.week_to, max_week) }}
+        <button type="submit">Compare</button>
+    </p>
+</form>
+
+{% if summary %}
+<h2>Totals, Weeks {{ f.week_from }}-{{ f.week_to }} of {{ f.season }}</h2>
+<p class="muted">Bold marks the leader in each column.</p>
+<table>
+    <thead>
+        <tr>
+            <th>Player</th><th>Position</th><th>NFL Team</th>
+            <th>Games</th><th>Yards</th><th>Touchdowns</th>
+            <th>Fantasy Points</th><th>Avg / Game</th><th>Best Game</th><th>Worst Game</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in summary %}
+        <tr>
+            <td><a href="{{ url_for('player.player_detail', player_id=r.player_id, season=f.season) }}">{{ r.name }}</a></td>
+            <td>{{ r.position }}</td>
+            <td>{{ r.team_name }}</td>
+            {% for metric in ["games", "yards", "touchdowns", "points", "avg_points", "best_game"] %}
+            <td>{% if best.get(metric) is not none and r[metric] == best[metric] %}<strong>{{ r[metric] }}</strong>{% else %}{{ r[metric] if r[metric] is not none else "-" }}{% endif %}</td>
+            {% endfor %}
+            <td>{{ r.worst_game if r.worst_game is not none else "-" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Fantasy Points Week by Week</h2>
+{% if weeks %}
+<table>
+    <thead>
+        <tr>
+            <th>Week</th>
+            {% for r in summary %}<th>{{ r.name }}</th>{% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for w in weeks %}
+        <tr>
+            <td>{{ w }}</td>
+            {% for r in summary %}
+            <td>{{ grid.get((w, r.player_id), "-") }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p class="muted">A dash means no game recorded that week.</p>
+{% else %}
+<p>None of these players have games recorded in those weeks.</p>
+{% endif %}
+{% elif chosen %}
+<p>None of the chosen players were found.</p>
+{% else %}
+<p>Tick at least one player and press Compare.</p>
+{% endif %}
+{% endblock %}

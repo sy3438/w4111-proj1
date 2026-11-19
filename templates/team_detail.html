@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_forms.html" import season_select, matchup %}
+{% block title %}{{ team.team_name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('player.teams') }}">Back to NFL Teams</a></p>
+
+<h1>{{ team.team_name }}</h1>
+<p>{{ team.conference }} {{ team.division }}</p>
+{% if division_rivals %}
+<p>
+    Division rivals:
+    {% for r in division_rivals %}
+    <a href="{{ url_for('player.team_detail', team_id=r.team_id, season=season) }}">{{ r.team_name }}</a>{{ "," if not loop.last }}
+    {% endfor %}
+</p>
+{% endif %}
+
+<form class="panel" method="GET" action="{{ url_for('player.team_detail', team_id=team.team_id) }}">
+    <label for="season">Season:</label>
+    {{ season_select(seasons, season) }}
+    <button type="submit">Apply</button>
+</form>
+
+<h2>Players</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Name</th><th>Position</th><th>Health</th>
+            <th>Games in {{ season }}</th><th>Fantasy Points in {{ season }}</th>
+            <th>Season Fantasy Points</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in roster %}
+        <tr>
+            <td><a href="{{ url_for('player.player_detail', player_id=p.player_id, season=season) }}">{{ p.name }}</a></td>
+            <td>{{ p.position }}</td>
+            <td>{{ p.health_status }}</td>
+            <td>{{ p.games }}</td>
+            <td>{{ p.season_points }}</td>
+            <td>{{ p.current_fantasy_points }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No players on this team.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>{{ season }} Schedule</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Week</th><th>Date</th><th>Opponent</th><th>Venue</th>
+            <th>Fantasy Points by {{ team.team_name }}</th>
+            <th>Fantasy Points by Opponent</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for gm in schedule %}
+        <tr>
+            <td>{{ gm.week }}</td>
+            <td>{{ gm.game_date }}</td>
+            <td>{{ matchup(gm.site, gm.opponent_id, gm.opponent) }}</td>
+            <td>{{ gm.venue }}</td>
+            <td>{{ gm.team_points }}</td>
+            <td>{{ gm.opponent_points }}</td>
+            <td><a href="{{ url_for('player.game_detail', game_id=gm.game_id) }}">Box score</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No games in {{ season }}.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

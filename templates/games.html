@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_forms.html" import season_select, week_select, team_select %}
+{% block title %}Games{% endblock %}
+{% block content %}
+<h1>Games</h1>
+
+<form class="panel" method="GET" action="{{ url_for('player.games') }}">
+    <label for="season">Season:</label>
+    {{ season_select(seasons, f.season) }}
+
+    <label for="week">Week:</label>
+    {{ week_select("week", f.week, max_week, all_label="All weeks") }}
+
+    <label for="team_id">Team:</label>
+    {{ team_select(teams, f.team_id, all_label="All teams") }}
+
+    <button type="submit">Apply</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Week</th><th>Date</th><th>Away</th><th>Home</th><th>Venue</th>
+            <th>Stat Lines</th><th>Top Fantasy Performer</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for gm in rows %}
+        <tr>
+            <td>{{ gm.week }}</td>
+            <td>{{ gm.game_date }}</td>
+            <td><a href="{{ url_for('player.team_detail', team_id=gm.away_id, season=f.season) }}">{{ gm.away_team }}</a></td>
+            <td><a href="{{ url_for('player.team_detail', team_id=gm.home_id, season=f.season) }}">{{ gm.home_team }}</a></td>
+            <td>{{ gm.venue }}</td>
+            <td>{{ gm.stat_lines }}</td>
+            <td>
+                {% if gm.top_player_id %}
+                <a href="{{ url_for('player.player_detail', player_id=gm.top_player_id, season=f.season) }}">{{ gm.top_player }}</a>
+                ({{ gm.top_points }} pts)
+                {% else %}-{% endif %}
+            </td>
+            <td><a href="{{ url_for('player.game_detail', game_id=gm.game_id) }}">Box score</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8">No games match those filters.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

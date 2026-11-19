@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_forms.html" import season_select, value_select %}
+{% block title %}NFL Teams{% endblock %}
+{% block content %}
+<h1>NFL Teams</h1>
+
+<form class="panel" method="GET" action="{{ url_for('player.teams') }}">
+    <label for="conference">Conference:</label>
+    {{ value_select("conference", conferences, f.conference, "All conferences") }}
+
+    <label for="division">Division:</label>
+    {{ value_select("division", divisions, f.division, "All divisions") }}
+
+    <label for="season">Season:</label>
+    {{ season_select(seasons, f.season) }}
+
+    <label for="sort">Sort by:</label>
+    <select name="sort" id="sort">
+        {% for key, option in sorts.items() %}
+        <option value="{{ key }}" {% if key == f.sort %}selected{% endif %}>{{ option[0] }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Apply</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Team</th>
+            <th>Conference</th>
+            <th>Division</th>
+            <th>Players</th>
+            <th>Games in {{ f.season }}</th>
+            <th>Fantasy Points by Its Players in {{ f.season }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in rows %}
+        <tr>
+            <td><a href="{{ url_for('player.team_detail', team_id=t.team_id, season=f.season) }}">{{ t.team_name }}</a></td>
+            <td>{{ t.conference }}</td>
+            <td>{{ t.division }}</td>
+            <td>{{ t.player_count }}</td>
+            <td>{{ t.games_played }}</td>
+            <td>{{ t.fantasy_points }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No teams match those filters.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

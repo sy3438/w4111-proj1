@@ -1,48 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Create Fantasy Roster{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('fantasy.rosters') }}">Back to Rosters</a></p>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Create Fantasy Roster</title>
-</head>
-<body>
-    <a href="/rosters">Back to Rosters</a>
+<h1>Create Fantasy Roster</h1>
 
-    <h1>Create Fantasy Roster</h1>
+<form class="panel" method="POST" action="{{ url_for('fantasy.create_roster') }}">
+    <p>
+        <label for="roster_name">Roster Name:</label>
+        <input type="text" id="roster_name" name="roster_name" required>
+    </p>
 
-    <form method="POST" action="{{ url_for('fantasy.create_roster') }}">
-        <p>
-            <label>Roster Name:</label>
-            <input type="text" name="roster_name" required>
-        </p>
+    <p>
+        <label for="team_name">Team Name:</label>
+        <input type="text" id="team_name" name="team_name" required>
+    </p>
 
-        <p>
-            <label>Team Name:</label>
-            <input type="text" name="team_name" required>
-        </p>
+    <p>
+        <label for="manager_id">Manager:</label>
+        <select id="manager_id" name="manager_id" required>
+            {% for manager in managers %}
+            <option value="{{ manager.manager_id }}">{{ manager.manager_name }}</option>
+            {% endfor %}
+        </select>
+    </p>
 
-        <p>
-            <label>Manager:</label>
-            <select name="manager_id" required>
-                {% for manager in managers %}
-                <option value="{{ manager.manager_id }}">
-                    {{ manager.manager_name }}
-                </option>
-                {% endfor %}
-            </select>
-        </p>
+    <p>
+        <label for="league_id">Fantasy League:</label>
+        <select id="league_id" name="league_id" required>
+            {% for league in leagues %}
+            <option value="{{ league.league_id }}">{{ league.league_name }}</option>
+            {% endfor %}
+        </select>
+    </p>
 
-        <p>
-            <label>Fantasy League:</label>
-            <select name="league_id" required>
-                {% for league in leagues %}
-                <option value="{{ league.league_id }}">
-                    {{ league.league_name }}
-                </option>
-                {% endfor %}
-            </select>
-        </p>
-
-        <button type="submit">Create Roster</button>
-    </form>
-</body>
-</html>
+    <button type="submit">Create Roster</button>
+</form>
+{% endblock %}

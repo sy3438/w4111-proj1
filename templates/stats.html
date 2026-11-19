@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_forms.html" import season_select, week_select, team_select, value_select, matchup %}
+{% block title %}Game Stats{% endblock %}
+{% block content %}
+<h1>Player Game Stats</h1>
+
+<form class="panel" method="GET" action="{{ url_for('player.stats') }}">
+    <p>
+        View:
+        <label><input type="radio" name="mode" value="lines" {% if f.mode == "lines" %}checked{% endif %}> Every game performance</label>
+        <label><input type="radio" name="mode" value="weekly_top" {% if f.mode == "weekly_top" %}checked{% endif %}> Top</label>
+        <select name="top_n" aria-label="How many top performers per week">
+            {% for n in range(1, 6) %}
+            <option value="{{ n }}" {% if n == f.top_n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+        </select>
+        performers each week
+    </p>
+    <p>
+        <label for="season">Season:</label>
+        {{ season_select(seasons, f.season) }}
+        <label for="week_from">Weeks</label>
+        {{ week_select("week_from", f.week_from, max_week) }}
+        <label for="week_to">to</label>
+        {{ week_select("week_to", f.week_to, max_week) }}
+    </p>
+    <p>
+        <label for="position">Position:</label>
+        {{ value_select("position", positions, f.position, "All positions") }}
+
+        <label for="team_id">Played for:</label>
+        {{ team_select(teams, f.team_id, all_label="Any team") }}
+
+        <label for="health">Health that week:</label>
+        {{ value_select("health", health_values, f.health, "Any") }}
+
+        <label for="min_points">Minimum fantasy points:</label>
+        <input type="number" name="min_points" id="min_points" min="0" max="100" step="1" value="{{ f.min_points }}">
+    </p>
+    <p>
+        <label for="sort">Sort every-performance view by:</label>
+        <select name="sort" id="sort">
+            {% for key, option in sorts.items() %}
+            <option value="{{ key }}" {% if key == f.sort %}selected{% endif %}>{{ option[0] }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Apply</button>
+        <a href="{{ url_for('player.stats') }}">Reset</a>
+    </p>
+</form>
+
+<p>{{ rows|length }} performance{{ "" if rows|length == 1 else "s" }} found.</p>
+<table>
+    <thead>
+        <tr>
+            {% if f.mode == "weekly_top" %}<th>Rank in Week</th>{% endif %}
+            <th>Week</th><th>Player</th><th>Position</th><th>Played For</th><th>Opponent</th>
+            <th>Health That Week</th><th>Yards</th><th>Touchdowns</th><th>Fantasy Points</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            {% if f.mode == "weekly_top" %}<td>#{{ r.week_rank }}</td>{% endif %}
+            <td>{{ r.week }}</td>
+            <td><a href="{{ url_for('player.player_detail', player_id=r.player_id, season=f.season) }}">{{ r.name }}</a></td>
+            <td>{{ r.position }}</td>
+            <td><a href="{{ url_for('player.team_detail', team_id=r.team_id, season=f.season) }}">{{ r.played_for }}</a></td>
+            <td>{{ matchup(r.site, r.opponent_id, r.opponent) }}</td>
+            <td>{{ r.health }}</td>
+            <td>{{ r.yards }}</td>
+            <td>{{ r.touchdowns }}</td>
+            <td>{{ r.fantasy_points }}</td>
+            <td>
+                <a href="{{ url_for('player.game_detail', game_id=r.game_id) }}">Box score</a> |
+                <a href="{{ url_for('player.player_snapshot', player_id=r.player_id, season=f.season, week=r.week) }}">Snapshot</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="11">No performances match those filters.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

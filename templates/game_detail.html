@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ game.away_team }} at {{ game.home_team }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('player.games', season=game.season, week=game.week) }}">Back to Week {{ game.week }} Games</a></p>
+
+<h1>
+    <a href="{{ url_for('player.team_detail', team_id=game.away_id, season=game.season) }}">{{ game.away_team }}</a>
+    at
+    <a href="{{ url_for('player.team_detail', team_id=game.home_id, season=game.season) }}">{{ game.home_team }}</a>
+</h1>
+<p>Week {{ game.week }}, {{ game.season }} season. {{ game.game_date }} at {{ game.venue }}.</p>
+
+{% for side in sides %}
+<h2>{{ side.label }}: {{ side.team_name }}</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Player</th><th>Position</th><th>Health</th>
+            <th>Yards</th><th>Touchdowns</th><th>Fantasy Points</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for line in side.lines %}
+        <tr>
+            <td><a href="{{ url_for('player.player_detail', player_id=line.player_id, season=game.season) }}">{{ line.name }}</a></td>
+            <td>{{ line.position }}</td>
+            <td>{{ line.health }}</td>
+            <td>{{ line.yards }}</td>
+            <td>{{ line.touchdowns }}</td>
+            <td>{{ line.fantasy_points }}</td>
+            <td>
+                <form method="POST"
+                      action="{{ url_for('player.delete_stat_line', game_id=game.game_id, stat_id=line.stat_id) }}"
+                      onsubmit="return confirm('Delete this stat line?');">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No stats recorded for {{ side.team_name }} in this game.</td></tr>
+        {% endfor %}
+    </tbody>
+    {% if side.lines %}
+    <tfoot>
+        <tr>
+            <th colspan="3">Team totals</th>
+            <th>{{ side.yards }}</th>
+            <th>{{ side.touchdowns }}</th>
+            <th>{{ side.points }}</th>
+            <th></th>
+        </tr>
+    </tfoot>
+    {% endif %}
+</table>
+{% endfor %}
+
+<h2>Record a Stat Line</h2>
+{% if eligible %}
+<form class="panel" method="POST" action="{{ url_for('player.add_stat_line', game_id=game.game_id) }}">
+    <p>
+        <label for="player_id">Player:</label>
+        <select name="player_id" id="player_id" required>
+            {% for p in eligible %}
+            <option value="{{ p.player_id }}">{{ p.name }} ({{ p.position }}, {{ p.team_name }})</option>
+            {% endfor %}
+        </select>
+
+        <label for="health">Health that week:</label>
+        <select name="health" id="health" required>
+            {% for h in health_options %}<option value="{{ h }}">{{ h }}</option>{% endfor %}
+        </select>
+    </p>
+    <p>
+        <label for="yards">Yards:</label>
+        <input type="number" name="yards" id="yards" min="-100" max="1000" step="1" value="0" required>
+
+        <label for="touchdowns">Touchdowns:</label>
+        <input type="number" name="touchdowns" id="touchdowns" min="0" max="20" step="1" value="0" required>
+
+        <label for="fantasy_points">Fantasy points:</label>
+        <input type="number" name="fantasy_points" id="fantasy_points" min="-20" max="100" step="0.1" value="0" required>
+
+        <button type="submit">Record</button>
+    </p>
+</form>
+<p class="muted">Only players on {{ game.away_team }} or {{ game.home_team }} without a stat line for this game are listed.</p>
+{% else %}
+<p>Every player on these two teams already has a stat line for this game.</p>
+{% endif %}
+{% endblock %}

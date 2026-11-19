@@ -1,135 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ roster.team_name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('fantasy.rosters') }}">Back to Rosters</a></p>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ roster.team_name }}</title>
-</head>
-<body>
-    <a href="/rosters">Back to Rosters</a>
+<h1>{{ roster.team_name }}</h1>
 
-    <h1>{{ roster.team_name }}</h1>
+<p>Manager: {{ roster.manager_name }}</p>
+<p>League: {{ roster.league_name }}</p>
 
-    <p>Manager: {{ roster.manager_name }}</p>
-    <p>League: {{ roster.league_name }}</p>
+<p>
+    <a href="{{ url_for('fantasy.roster_snapshots', roster_id=roster.roster_id) }}">View Historical Snapshots</a>
+</p>
 
-    <p>
-        <a href="{{ url_for('fantasy.roster_snapshots', roster_id=roster.roster_id) }}">
-            View Historical Snapshots
-        </a>
-    </p>
+<h2>Current Players</h2>
 
-    <h2>Current Players</h2>
+<form class="panel" method="GET"
+      action="{{ url_for('fantasy.roster_detail', roster_id=roster.roster_id) }}">
 
-    <form method="GET"
-          action="{{ url_for('fantasy.roster_detail', roster_id=roster.roster_id) }}">
+    <label for="sort">Sort By:</label>
+    <select name="sort" id="sort">
+        <option value="name" {% if selected_sort == "name" %}selected{% endif %}>Name</option>
+        <option value="position" {% if selected_sort == "position" %}selected{% endif %}>Position</option>
+        <option value="points" {% if selected_sort == "points" %}selected{% endif %}>Fantasy Points</option>
+        <option value="yards" {% if selected_sort == "yards" %}selected{% endif %}>Total Yards</option>
+        <option value="touchdowns" {% if selected_sort == "touchdowns" %}selected{% endif %}>Total Touchdowns</option>
+    </select>
 
-        <label for="sort">Sort By:</label>
-        <select name="sort" id="sort">
-            <option value="name"
-                {% if selected_sort == "name" %}selected{% endif %}>
-                Name
-            </option>
-            <option value="position"
-                {% if selected_sort == "position" %}selected{% endif %}>
-                Position
-            </option>
-            <option value="points"
-                {% if selected_sort == "points" %}selected{% endif %}>
-                Fantasy Points
-            </option>
-            <option value="yards"
-                {% if selected_sort == "yards" %}selected{% endif %}>
-                Total Yards
-            </option>
-            <option value="touchdowns"
-                {% if selected_sort == "touchdowns" %}selected{% endif %}>
-                Total Touchdowns
-            </option>
-        </select>
+    <label for="position">Position:</label>
+    <select name="position" id="position">
+        <option value="">All Positions</option>
+        {% for position in positions %}
+        <option value="{{ position }}" {% if selected_position == position %}selected{% endif %}>{{ position }}</option>
+        {% endfor %}
+    </select>
 
-        <label for="position">Position:</label>
-        <select name="position" id="position">
-            <option value="">All Positions</option>
-            {% for position in positions %}
-            <option value="{{ position }}"
-                {% if selected_position == position %}selected{% endif %}>
-                {{ position }}
-            </option>
-            {% endfor %}
-        </select>
+    <button type="submit">Apply</button>
+</form>
 
-        <button type="submit">Apply</button>
-    </form>
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Position</th>
+            <th>Health</th>
+            <th>Fantasy Points</th>
+            <th>Total Yards</th>
+            <th>Total Touchdowns</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for player in players %}
+        <tr>
+            <td><a href="{{ url_for('player.player_detail', player_id=player.player_id) }}">{{ player.name }}</a></td>
+            <td>{{ player.position }}</td>
+            <td>{{ player.health_status }}</td>
+            <td>{{ player.current_fantasy_points }}</td>
+            <td>{{ player.total_yards }}</td>
+            <td>{{ player.total_touchdowns }}</td>
+            <td>
+                <form method="POST"
+                      action="{{ url_for('fantasy.remove_roster_player', roster_id=roster.roster_id) }}">
+                    <input type="hidden" name="player_id" value="{{ player.player_id }}">
+                    <button type="submit" class="danger">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">No matching players found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 
-    <br>
+<h2>Add Player</h2>
 
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Position</th>
-                <th>Health</th>
-                <th>Fantasy Points</th>
-                <th>Total Yards</th>
-                <th>Total Touchdowns</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for player in players %}
-            <tr>
-                <td>{{ player.name }}</td>
-                <td>{{ player.position }}</td>
-                <td>{{ player.health_status }}</td>
-                <td>{{ player.current_fantasy_points }}</td>
-                <td>{{ player.total_yards }}</td>
-                <td>{{ player.total_touchdowns }}</td>
-                <td>
-                    <form method="POST"
-                          action="{{ url_for('fantasy.remove_roster_player', roster_id=roster.roster_id) }}">
-                        <input type="hidden"
-                               name="player_id"
-                               value="{{ player.player_id }}">
-                        <button type="submit">Remove</button>
-                    </form>
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="7">No matching players found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<form class="panel" method="POST"
+      action="{{ url_for('fantasy.add_roster_player', roster_id=roster.roster_id) }}">
 
-    <h2>Add Player</h2>
+    <label for="add_player_id">Player:</label>
+    <select name="player_id" id="add_player_id" required>
+        {% for player in available_players %}
+        <option value="{{ player.player_id }}">{{ player.name }} ({{ player.position }})</option>
+        {% endfor %}
+    </select>
 
-    <form method="POST"
-          action="{{ url_for('fantasy.add_roster_player', roster_id=roster.roster_id) }}">
+    <button type="submit" {% if not available_players %}disabled{% endif %}>Add Player</button>
+</form>
 
-        <select name="player_id" required>
-            {% for player in available_players %}
-            <option value="{{ player.player_id }}">
-                {{ player.name }} ({{ player.position }})
-            </option>
-            {% endfor %}
-        </select>
+<h2>Delete Roster</h2>
 
-        <button type="submit"
-                {% if not available_players %}disabled{% endif %}>
-            Add Player
-        </button>
-    </form>
+<form method="POST"
+      action="{{ url_for('fantasy.delete_roster', roster_id=roster.roster_id) }}"
+      onsubmit="return confirm('Are you sure you want to permanently delete this roster?');">
 
-    <hr>
-
-    <h2>Delete Roster</h2>
-
-    <form method="POST"
-          action="{{ url_for('fantasy.delete_roster', roster_id=roster.roster_id) }}"
-          onsubmit="return confirm('Are you sure you want to permanently delete this roster?');">
-
-        <button type="submit">Delete Roster</button>
-    </form>
-</body>
-</html>
+    <button type="submit" class="danger">Delete Roster</button>
+</form>
+{% endblock %}

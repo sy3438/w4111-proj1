@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_forms.html" import season_select, week_select, matchup %}
+{% block title %}{{ player.name }}, Week {{ week }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('player.player_detail', player_id=player.player_id, season=season) }}">Back to {{ player.name }}</a></p>
+
+<h1>{{ player.name }} as of Week {{ week }}, {{ season }}</h1>
+
+<form class="panel" method="GET" action="{{ url_for('player.player_snapshot', player_id=player.player_id) }}">
+    <label for="season">Season:</label>
+    {{ season_select(seasons, season) }}
+    <label for="week">Week:</label>
+    {{ week_select("week", week, max_week) }}
+    <button type="submit">View</button>
+    {% if week > 1 %}
+    <a href="{{ url_for('player.player_snapshot', player_id=player.player_id, season=season, week=week - 1) }}">Previous week</a>
+    {% endif %}
+    {% if week < max_week %}
+    <a href="{{ url_for('player.player_snapshot', player_id=player.player_id, season=season, week=week + 1) }}">Next week</a>
+    {% endif %}
+</form>
+
+<h2>Week {{ week }} Game</h2>
+{% if week_game %}
+<table class="details">
+    <tr><th>Played for</th><td><a href="{{ url_for('player.team_detail', team_id=week_game.team_id) }}">{{ week_game.played_for }}</a></td></tr>
+    <tr><th>Opponent</th><td>{{ matchup(week_game.site, week_game.opponent_id, week_game.opponent) }} ({{ week_game.site }})</td></tr>
+    <tr><th>Date and venue</th><td>{{ week_game.game_date }}, {{ week_game.venue }}</td></tr>
+    <tr><th>Health that week</th><td>{{ week_game.health }}</td></tr>
+    <tr><th>Yards</th><td>{{ week_game.yards }}</td></tr>
+    <tr><th>Touchdowns</th><td>{{ week_game.touchdowns }}</td></tr>
+    <tr><th>Fantasy points</th><td>{{ week_game.fantasy_points }}</td></tr>
+</table>
+<p class="back"><a href="{{ url_for('player.game_detail', game_id=week_game.game_id) }}">Full box score for this game</a></p>
+{% else %}
+<p>No game recorded for {{ player.name }} in Week {{ week }} of {{ season }}. That is a bye week or a game he missed.</p>
+{% if last_seen %}
+<p>
+    His most recent game before this was in Week {{ last_seen.week }}, playing for
+    <a href="{{ url_for('player.team_detail', team_id=last_seen.team_id) }}">{{ last_seen.team_name }}</a>
+    with health listed as {{ last_seen.health }}.
+</p>
+{% endif %}
+{% endif %}
+
+<h2>Season to Date Through Week {{ week }}</h2>
+{% if standing and standing.games > 0 %}
+<table class="details">
+    <tr><th>Games played</th><td>{{ standing.games }}</td></tr>
+    <tr><th>Total yards</th><td>{{ standing.yards }}</td></tr>
+    <tr><th>Total touchdowns</th><td>{{ standing.touchdowns }}</td></tr>
+    <tr><th>Cumulative fantasy points</th><td>{{ standing.points }}</td></tr>
+    <tr><th>Average points per game</th><td>{{ standing.avg_points }}</td></tr>
+    <tr><th>Rank among all players</th><td>#{{ standing.overall_rank }} of {{ standing.player_count }}</td></tr>
+    <tr><th>Rank among {{ player.position }}s</th><td>#{{ standing.position_rank }} of {{ standing.position_count }}</td></tr>
+</table>
+{% else %}
+<p>No games recorded in {{ season }} through Week {{ week }}.</p>
+{% endif %}
+
+<h2>Today</h2>
+<p>
+    Currently on
+    <a href="{{ url_for('player.team_detail', team_id=player.team_id) }}">{{ player.team_name }}</a>,
+    health {{ player.health_status }}. The snapshot above uses what was recorded for that week,
+    so it does not change if he is traded or his health changes later.
+</p>
+{% endblock %}
