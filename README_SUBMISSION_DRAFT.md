@@ -95,12 +95,13 @@ before use.
 
 ## AI tools
 
-Victor used Claude Code with Anthropic's Claude Opus 5.5 model to write the
-NFL half of the app: player_routes.py, the NFL page templates, and
-sql/demo_data.sql. Claude also moved every page onto one shared layout and
-stylesheet, added styled error pages, and wrote the tests in tests/. It
-tested every page and form against a local PostgreSQL copy of our Part 2
-schema and data, including bad and malicious inputs, to check for SQL
-injection and crashes.
+The NFL pages implement the features Victor and his teammate specified in our
+Part 1 proposal, on the schema we designed in Part 2.
 
-[FILL IN: the fantasy side's AI usage, if any.]
+After writing extremely detailed descriptions, Victor used Claude Code (Opus
+5.5) to help with writing code for player_routes.py, the NFL page templates,
+the shared layout and stylesheet, the demo data in sql/demo_data.sql, and the
+tests in tests/. He worked on each unit test and brainstormed them by hand.
+Based on this, Claude tested every page against a local PostgreSQL copy of our
+database, including malicious inputs, to check for SQL injection and crashes.
+Victor committed and pushed the code and merged it.
