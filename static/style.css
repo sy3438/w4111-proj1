@@ -6,3 +6,17 @@ body {
 [role="alert"] {
   color: #9b1c1c;
 }
+
+table {
+  border-collapse: collapse;
+}
+
+nav {
+  line-height: 1.8;
+}
+
+.notice {
+  padding: 8px;
+  border: 1px solid #888;
+  background: #f3f3f3;
+}

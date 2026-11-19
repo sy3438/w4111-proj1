@@ -1,0 +1,152 @@
+{% extends "nfl_base.html" %}
+{% from "_forms.html" import season_select, week_select, team_select, matchup %}
+{% block title %}{{ player.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('player.players') }}">Back to Players</a></p>
+
+<h1>{{ player.name }}</h1>
+<p>
+    {{ player.position }},
+    <a href="{{ url_for('player.team_detail', team_id=player.team_id) }}">{{ player.team_name }}</a>
+    ({{ player.conference }} {{ player.division }})
+</p>
+<p>Health: {{ player.health_status }}</p>
+<p>Season fantasy points: {{ player.current_fantasy_points }}</p>
+
+<h2>Point-in-Time Snapshot</h2>
+<form method="GET" action="{{ url_for('player.player_snapshot', player_id=player.player_id) }}">
+    <label for="snap_season">See this player as of season</label>
+    {{ season_select(seasons, f.season, id="snap_season") }}
+    <label for="week">week</label>
+    {{ week_select("week", games[-1].week if games else 1, max_week) }}
+    <button type="submit">View Snapshot</button>
+</form>
+
+<h2>Game Log</h2>
+<form method="GET" action="{{ url_for('player.player_detail', player_id=player.player_id) }}">
+    <label for="season">Season:</label>
+    {{ season_select(seasons, f.season) }}
+
+    <label for="week_from">Weeks</label>
+    {{ week_select("week_from", f.week_from, max_week) }}
+    <label for="week_to">to</label>
+    {{ week_select("week_to", f.week_to, max_week) }}
+
+    <label for="last_n">Show:</label>
+    <select name="last_n" id="last_n">
+        <option value="0" {% if f.last_n == 0 %}selected{% endif %}>All games in range</option>
+        {% for n in [2, 3, 4, 5] %}
+        <option value="{{ n }}" {% if f.last_n == n %}selected{% endif %}>Last {{ n }} games</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Apply</button>
+</form>
+
+<br>
+<table border="1" cellpadding="8">
+    <thead>
+        <tr>
+            <th>Week</th>
+            <th>Date</th>
+            <th>Opponent</th>
+            <th>Played For</th>
+            <th>Venue</th>
+            <th>Health That Week</th>
+            <th>Yards</th>
+            <th>Touchdowns</th>
+            <th>Fantasy Points</th>
+            <th>Season-to-Date Points</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in games %}
+        <tr>
+            <td>{{ row.week }}</td>
+            <td>{{ row.game_date }}</td>
+            <td>{{ matchup(row.site, row.opponent_id, row.opponent) }}</td>
+            <td>{{ row.played_for }}</td>
+            <td>{{ row.venue }}</td>
+            <td>{{ row.health }}</td>
+            <td>{{ row.yards }}</td>
+            <td>{{ row.touchdowns }}</td>
+            <td>{{ row.fantasy_points }}</td>
+            <td>{{ row.season_to_date }}</td>
+            <td>
+                <a href="{{ url_for('player.game_detail', game_id=row.game_id) }}">Box score</a> |
+                <a href="{{ url_for('player.player_snapshot', player_id=player.player_id, season=f.season, week=row.week) }}">Snapshot</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="11">No games recorded for these weeks.</td></tr>
+        {% endfor %}
+    </tbody>
+    {% if games %}
+    <tfoot>
+        <tr>
+            <th colspan="6">Totals for {{ totals.games }} game{{ "" if totals.games == 1 else "s" }} shown (avg {{ totals.avg }} points per game)</th>
+            <th>{{ totals.yards }}</th>
+            <th>{{ totals.touchdowns }}</th>
+            <th>{{ totals.points }}</th>
+            <th colspan="2"></th>
+        </tr>
+    </tfoot>
+    {% endif %}
+</table>
+
+<h2>Fantasy Rosters</h2>
+<table border="1" cellpadding="8">
+    <thead>
+        <tr><th>League</th><th>Scoring</th><th>Fantasy Team</th><th>Manager</th></tr>
+    </thead>
+    <tbody>
+        {% for r in rosters %}
+        <tr>
+            <td>{{ r.league_name }} ({{ r.season }})</td>
+            <td>{{ r.scoring_type }}</td>
+            <td><a href="{{ url_for('fantasy.roster_detail', roster_id=r.roster_id) }}">{{ r.team_name }}</a></td>
+            <td>{{ r.manager_name }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">Not on any fantasy roster. He is a free agent in every league.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Saved Roster Snapshots Including {{ player.name }}</h2>
+<table border="1" cellpadding="8">
+    <thead>
+        <tr><th>Fantasy Team</th><th>Season</th><th>Week</th><th>Captured</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for s in snapshots %}
+        <tr>
+            <td><a href="{{ url_for('fantasy.roster_detail', roster_id=s.roster_id) }}">{{ s.team_name }}</a></td>
+            <td>{{ s.season }}</td>
+            <td>{{ s.week }}</td>
+            <td>{{ s.captured_at }}</td>
+            <td><a href="{{ url_for('fantasy.snapshot_detail', snapshot_id=s.snapshot_id) }}">View snapshot</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">He does not appear in any saved roster snapshot.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Update Status or Trade</h2>
+<form method="POST" action="{{ url_for('player.update_player', player_id=player.player_id) }}">
+    <label for="health_status">Health:</label>
+    <select name="health_status" id="health_status">
+        {% for h in health_options %}
+        <option value="{{ h }}" {% if h == player.health_status %}selected{% endif %}>{{ h }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="team_id">NFL team:</label>
+    {{ team_select(teams, player.team_id) }}
+
+    <button type="submit">Save</button>
+</form>
+<p>Past games keep the team he played for at the time, so the game log and snapshots stay accurate after a trade.</p>
+{% endblock %}

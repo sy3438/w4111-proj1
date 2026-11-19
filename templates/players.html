@@ -1,0 +1,116 @@
+{% extends "nfl_base.html" %}
+{% from "_forms.html" import season_select, week_select, team_select, value_select %}
+{% block title %}NFL Players{% endblock %}
+{% block content %}
+<h1>NFL Players</h1>
+
+<form method="GET" action="{{ url_for('player.players') }}">
+    <p>
+        <label for="q">Name:</label>
+        <input type="search" id="q" name="q" value="{{ f.q }}" maxlength="100" placeholder="e.g. Allen">
+
+        <label for="position">Position:</label>
+        {{ value_select("position", positions, f.position, "All positions") }}
+
+        <label for="team_id">NFL team:</label>
+        {{ team_select(teams, f.team_id, all_label="All teams") }}
+
+        <label for="health">Health:</label>
+        {{ value_select("health", health_values, f.health, "Any health") }}
+    </p>
+    <p>
+        <label for="season">Stats from season:</label>
+        {{ season_select(seasons, f.season) }}
+
+        <label for="week_from">weeks</label>
+        {{ week_select("week_from", f.week_from, max_week) }}
+        <label for="week_to">to</label>
+        {{ week_select("week_to", f.week_to, max_week) }}
+
+        <label for="sort">Sort by:</label>
+        <select name="sort" id="sort">
+            {% for key, option in sorts.items() %}
+            <option value="{{ key }}" {% if key == f.sort %}selected{% endif %}>{{ option[0] }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Search</button>
+        <a href="{{ url_for('player.players') }}">Reset</a>
+    </p>
+</form>
+
+<form method="GET" action="{{ url_for('player.compare_players') }}">
+    <input type="hidden" name="season" value="{{ f.season }}">
+    <input type="hidden" name="week_from" value="{{ f.week_from }}">
+    <input type="hidden" name="week_to" value="{{ f.week_to }}">
+
+    <p>{{ rows|length }} player{{ "" if rows|length == 1 else "s" }} found. Tick players to compare them.</p>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Compare</th>
+                <th>Name</th>
+                <th>Position</th>
+                <th>NFL Team</th>
+                <th>Health</th>
+                <th>Season Fantasy Points</th>
+                <th>Games (Weeks {{ f.week_from }}-{{ f.week_to }})</th>
+                <th>Yards</th>
+                <th>Touchdowns</th>
+                <th>Fantasy Points</th>
+                <th>Avg Points / Game</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td><input type="checkbox" name="player_id" value="{{ row.player_id }}" aria-label="Compare {{ row.name }}"></td>
+                <td><a href="{{ url_for('player.player_detail', player_id=row.player_id, season=f.season) }}">{{ row.name }}</a></td>
+                <td>{{ row.position }}</td>
+                <td><a href="{{ url_for('player.team_detail', team_id=row.team_id) }}">{{ row.team_name }}</a></td>
+                <td>{{ row.health_status }}</td>
+                <td>{{ row.current_fantasy_points }}</td>
+                <td>{{ row.games_played }}</td>
+                <td>{{ row.total_yards }}</td>
+                <td>{{ row.total_touchdowns }}</td>
+                <td>{{ row.range_points }}</td>
+                <td>{{ row.avg_points if row.avg_points is not none else "-" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="11">No players match those filters.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><button type="submit" {% if not rows %}disabled{% endif %}>Compare selected players</button></p>
+</form>
+
+<h2>Add a Player</h2>
+<form method="POST" action="{{ url_for('player.add_player') }}">
+    <p>
+        <label for="new_name">Name:</label>
+        <input type="text" id="new_name" name="name" maxlength="100" required>
+
+        <label for="new_position">Position:</label>
+        <select id="new_position" name="position" required>
+            {% for p in position_options %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+        </select>
+
+        <label for="new_team">NFL team:</label>
+        <select id="new_team" name="team_id" required>
+            {% for t in teams %}<option value="{{ t.team_id }}">{{ t.team_name }}</option>{% endfor %}
+        </select>
+    </p>
+    <p>
+        <label for="new_health">Health:</label>
+        <select id="new_health" name="health_status" required>
+            {% for h in health_options %}<option value="{{ h }}">{{ h }}</option>{% endfor %}
+        </select>
+
+        <label for="new_points">Season fantasy points:</label>
+        <input type="number" id="new_points" name="current_fantasy_points" min="0" max="1000" step="0.1" value="0">
+
+        <button type="submit">Add Player</button>
+    </p>
+</form>
+{% endblock %}
