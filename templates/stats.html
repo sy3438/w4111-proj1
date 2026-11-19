@@ -1,10 +1,10 @@
-{% extends "nfl_base.html" %}
+{% extends "base.html" %}
 {% from "_forms.html" import season_select, week_select, team_select, value_select, matchup %}
 {% block title %}Game Stats{% endblock %}
 {% block content %}
 <h1>Player Game Stats</h1>
 
-<form method="GET" action="{{ url_for('player.stats') }}">
+<form class="panel" method="GET" action="{{ url_for('player.stats') }}">
     <p>
         View:
         <label><input type="radio" name="mode" value="lines" {% if f.mode == "lines" %}checked{% endif %}> Every game performance</label>
@@ -50,7 +50,7 @@
 </form>
 
 <p>{{ rows|length }} performance{{ "" if rows|length == 1 else "s" }} found.</p>
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr>
             {% if f.mode == "weekly_top" %}<th>Rank in Week</th>{% endif %}

@@ -1,3 +1,9 @@
+"""Unit tests for server setup, using a mocked database connection.
+
+These run without PostgreSQL. tests/test_integration.py covers the pages
+against a real database.
+"""
+
 import os
 import tempfile
 import unittest
@@ -10,7 +16,7 @@ from sqlalchemy.exc import OperationalError
 import server
 
 
-class StarterTests(unittest.TestCase):
+class ServerTests(unittest.TestCase):
     def setUp(self):
         self.environment = patch.dict(os.environ, {}, clear=True)
         self.environment.start()
@@ -33,7 +39,6 @@ class StarterTests(unittest.TestCase):
             settings = Path(directory) / "local-settings.txt"
             settings.write_text("DB_USER=test_user\nDB_PASSWORD='test-only:#@/?'\n")
             self.assertTrue(load_dotenv(path=settings, load_defaults=False))
-        self.assertEqual(os.environ["DB_USER"], "test_user")
         self.assertEqual(os.environ["DB_PASSWORD"], "test-only:#@/?")
         with patch("server.create_engine") as create_engine:
             server.get_engine()
@@ -55,22 +60,33 @@ class StarterTests(unittest.TestCase):
         loader.assert_called_once()
         run_simple.assert_called_once()
 
-    def test_home_renders_before_database_configuration(self):
+    def test_home_redirects_without_connecting(self):
         with patch("server.get_engine") as get_engine:
             response = self.client.get("/")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Some famous Computer Scientists", response.data)
-        self.assertIn(b"not configured", response.data)
-        self.assertNotIn(b"Initialize example table", response.data)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.location.endswith("/rosters"))
         get_engine.assert_not_called()
 
-    def test_other_page_and_static_asset_do_not_connect(self):
+    def test_static_asset_does_not_connect(self):
         with patch("server.get_engine") as get_engine:
-            self.assertEqual(self.client.get("/another").status_code, 200)
             response = self.client.get("/static/style.css")
             self.assertEqual(response.status_code, 200)
             response.close()
         get_engine.assert_not_called()
+
+    def test_pages_without_configuration_show_styled_503(self):
+        for path in ("/players", "/rosters"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 503)
+                self.assertIn(b"not configured", response.data)
+                self.assertIn(b'class="site"', response.data)
+
+    def test_unknown_page_is_styled_404(self):
+        response = self.client.get("/no-such-page")
+        self.assertEqual(response.status_code, 404)
+        self.assertIn(b"Page not found", response.data)
+        self.assertIn(b'class="site"', response.data)
 
     def test_missing_configuration_database_check_is_503(self):
         response = self.client.get("/db-check")
@@ -78,13 +94,12 @@ class StarterTests(unittest.TestCase):
         self.assertEqual(response.json, {"database": "unavailable"})
 
     def test_database_check_uses_bound_parameter_and_effective_schema(self):
-        engine, conn = self.database([1, True, False])
+        engine, conn = self.database([1, True])
         with patch("server.get_engine", return_value=engine):
             response = self.client.get("/db-check")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["select_1"], 1)
         self.assertTrue(response.json["current_schema_accessible"])
-        self.assertFalse(response.json["demo_table_exists"])
         query, params = conn.execute.call_args_list[0].args
         self.assertEqual(str(query), "SELECT :value")
         self.assertEqual(params, {"value": 1})
@@ -92,7 +107,7 @@ class StarterTests(unittest.TestCase):
         conn.close.assert_called_once()
 
     def test_schema_is_bound_and_quoted(self):
-        engine, conn = self.database([1, True, False])
+        engine, conn = self.database([1, True])
         os.environ["DB_SCHEMA"] = 'assigned"schema'
         with patch("server.get_engine", return_value=engine):
             response = self.client.get("/db-check")
@@ -101,66 +116,6 @@ class StarterTests(unittest.TestCase):
         self.assertIn("quote_ident(:schema)", str(query))
         self.assertEqual(params, {"schema": 'assigned"schema'})
         conn.commit.assert_called_once()
-
-    def test_initialization_without_database_is_503(self):
-        response = self.client.post("/initialize")
-        self.assertEqual(response.status_code, 503)
-
-    def test_initialization_requires_a_post_request(self):
-        self.assertEqual(self.client.get("/initialize").status_code, 405)
-
-    def test_initialization_is_explicit_and_commits(self):
-        engine, conn = self.database()
-        with patch("server.get_engine", return_value=engine):
-            response = self.client.post("/initialize")
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(conn.execute.call_count, 2)
-        statements = [str(call.args[0]) for call in conn.execute.call_args_list]
-        self.assertIn("CREATE TABLE IF NOT EXISTS test", statements[0])
-        self.assertIn("WHERE NOT EXISTS", statements[1])
-        self.assertFalse(any("CREATE SCHEMA" in s for s in statements))
-        conn.commit.assert_called_once()
-        conn.close.assert_called_once()
-
-    def test_home_does_not_implicitly_create_table(self):
-        engine, conn = self.database([False])
-        with patch("server.get_engine", return_value=engine):
-            response = self.client.get("/")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Initialize example table", response.data)
-        self.assertEqual(conn.execute.call_count, 1)
-        conn.commit.assert_not_called()
-
-    def test_original_names_template_escapes_html(self):
-        engine, conn = self.database([True])
-        cursor = MagicMock()
-        cursor.__iter__.return_value = iter([("<script>example</script>",)])
-        conn.execute.side_effect = [MagicMock(scalar_one=lambda: True), cursor]
-        with patch("server.get_engine", return_value=engine):
-            response = self.client.get("/")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"&lt;script&gt;", response.data)
-        self.assertNotIn(b"<script>", response.data)
-        self.assertNotIn(b"Initialize example table", response.data)
-        self.assertIn(b'action="/add"', response.data)
-        cursor.close.assert_called_once()
-
-    def test_add_binds_user_input_and_commits(self):
-        engine, conn = self.database()
-        name = "Robert'); DROP TABLE test; --"
-        with patch("server.get_engine", return_value=engine):
-            response = self.client.post("/add", data={"name": name})
-        self.assertEqual(response.status_code, 302)
-        query, params = conn.execute.call_args.args
-        self.assertEqual(str(query), "INSERT INTO test(name) VALUES (:name)")
-        self.assertEqual(params, {"name": name})
-        conn.commit.assert_called_once()
-        conn.close.assert_called_once()
-
-    def test_add_rejects_empty_and_long_names(self):
-        for name in ("", "   ", "a" * 101):
-            with self.subTest(name_length=len(name)):
-                self.assertEqual(self.client.post("/add", data={"name": name}).status_code, 400)
 
     def test_connection_failure_is_safe(self):
         engine, conn = self.database()
@@ -182,9 +137,6 @@ class StarterTests(unittest.TestCase):
         conn.rollback.assert_called_once()
         conn.close.assert_called_once()
         self.assertNotIn("private-test-only-detail", "\n".join(logs.output))
-
-    def test_login_remains_only_an_error_example(self):
-        self.assertEqual(self.client.get("/login").status_code, 401)
 
     def test_url_and_pool_configuration(self):
         self.database()

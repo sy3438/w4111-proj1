@@ -1,63 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{# Friendly column headings for the generic list pages. #}
+{% set labels = {
+    "league_id": "ID", "league_name": "League", "season": "Season",
+    "scoring_type": "Scoring",
+    "manager_id": "ID", "manager_name": "Manager", "email": "Email",
+    "roster_id": "ID", "roster_name": "Roster", "team_name": "Fantasy Team",
+} %}
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ title }}</title>
-</head>
-<body>
-    <h1>{{ title }}</h1>
+<h1>{{ title }}</h1>
 
-    <nav>
-        <a href="/leagues">Leagues</a> |
-        <a href="/managers">Managers</a> |
-        <a href="/rosters">Rosters</a> |
-        <a href="{{ url_for('fantasy.roster_rankings') }}">
-            Roster Rankings
-        </a>
-        <br>
-        <a href="{{ url_for('player.players') }}">NFL Players</a> |
-        <a href="{{ url_for('player.compare_players') }}">Compare Players</a> |
-        <a href="{{ url_for('player.stats') }}">Game Stats</a> |
-        <a href="{{ url_for('player.teams') }}">NFL Teams</a> |
-        <a href="{{ url_for('player.games') }}">Games</a>
-    </nav>
+{% if title == "Fantasy Rosters" %}
+<p>
+    <a href="{{ url_for('fantasy.create_roster') }}">+ Create New Roster</a>
+</p>
+{% endif %}
 
-    <hr>
-
-    {% if title == "Fantasy Rosters" %}
-        <p>
-            <a href="{{ url_for('fantasy.create_roster') }}">
-                + Create New Roster
-            </a>
-        </p>
-    {% endif %}
-
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                {% for column in columns %}
-                    <th>{{ column }}</th>
-                {% endfor %}
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for row in rows %}
-                <tr>
-                    {% for column in columns %}
-                        <td>
-                            {% if title == "Fantasy Rosters" and column == "roster_name" %}
-                                <a href="{{ url_for('fantasy.roster_detail', roster_id=row.roster_id) }}">
-                                    {{ row[column] }}
-                                </a>
-                            {% else %}
-                                {{ row[column] }}
-                            {% endif %}
-                        </td>
-                    {% endfor %}
-                </tr>
+<table>
+    <thead>
+        <tr>
+            {% for column in columns %}
+            <th>{{ labels.get(column, column) }}</th>
             {% endfor %}
-        </tbody>
-    </table>
-</body>
-</html>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            {% for column in columns %}
+            <td>
+                {% if title == "Fantasy Rosters" and column == "roster_name" %}
+                <a href="{{ url_for('fantasy.roster_detail', roster_id=row.roster_id) }}">{{ row[column] }}</a>
+                {% elif title == "Fantasy Leagues" and column == "league_name" %}
+                <a href="{{ url_for('fantasy.roster_rankings', league_id=row.league_id) }}">{{ row[column] }}</a>
+                {% else %}
+                {{ row[column] }}
+                {% endif %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ columns|length }}">Nothing to show yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

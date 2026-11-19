@@ -1,8 +1,8 @@
-{% extends "nfl_base.html" %}
+{% extends "base.html" %}
 {% from "_forms.html" import season_select, matchup %}
 {% block title %}{{ team.team_name }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('player.teams') }}">Back to NFL Teams</a></p>
+<p class="back"><a href="{{ url_for('player.teams') }}">Back to NFL Teams</a></p>
 
 <h1>{{ team.team_name }}</h1>
 <p>{{ team.conference }} {{ team.division }}</p>
@@ -15,14 +15,14 @@
 </p>
 {% endif %}
 
-<form method="GET" action="{{ url_for('player.team_detail', team_id=team.team_id) }}">
+<form class="panel" method="GET" action="{{ url_for('player.team_detail', team_id=team.team_id) }}">
     <label for="season">Season:</label>
     {{ season_select(seasons, season) }}
     <button type="submit">Apply</button>
 </form>
 
 <h2>Players</h2>
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr>
             <th>Name</th><th>Position</th><th>Health</th>
@@ -47,7 +47,7 @@
 </table>
 
 <h2>{{ season }} Schedule</h2>
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr>
             <th>Week</th><th>Date</th><th>Opponent</th><th>Venue</th>

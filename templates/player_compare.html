@@ -1,4 +1,4 @@
-{% extends "nfl_base.html" %}
+{% extends "base.html" %}
 {% from "_forms.html" import season_select, week_select %}
 {% block title %}Compare Players{% endblock %}
 {% block content %}
@@ -7,14 +7,16 @@
 <form method="GET" action="{{ url_for('player.compare_players') }}">
     <fieldset>
         <legend>Choose up to six players</legend>
+        <div class="checkbox-grid">
         {% for p in everyone %}
         <label>
             <input type="checkbox" name="player_id" value="{{ p.player_id }}" {% if p.player_id in chosen %}checked{% endif %}>
             {{ p.name }} ({{ p.position }}, {{ p.team_name }})
-        </label><br>
+        </label>
         {% endfor %}
+        </div>
     </fieldset>
-    <p>
+    <p class="panel">
         <label for="season">Season:</label>
         {{ season_select(seasons, f.season) }}
         <label for="week_from">Weeks</label>
@@ -27,8 +29,8 @@
 
 {% if summary %}
 <h2>Totals, Weeks {{ f.week_from }}-{{ f.week_to }} of {{ f.season }}</h2>
-<p>Bold marks the leader in each column.</p>
-<table border="1" cellpadding="8">
+<p class="muted">Bold marks the leader in each column.</p>
+<table>
     <thead>
         <tr>
             <th>Player</th><th>Position</th><th>NFL Team</th>
@@ -53,7 +55,7 @@
 
 <h2>Fantasy Points Week by Week</h2>
 {% if weeks %}
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr>
             <th>Week</th>
@@ -71,7 +73,7 @@
         {% endfor %}
     </tbody>
 </table>
-<p>A dash means no game recorded that week.</p>
+<p class="muted">A dash means no game recorded that week.</p>
 {% else %}
 <p>None of these players have games recorded in those weeks.</p>
 {% endif %}

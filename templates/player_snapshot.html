@@ -1,12 +1,12 @@
-{% extends "nfl_base.html" %}
+{% extends "base.html" %}
 {% from "_forms.html" import season_select, week_select, matchup %}
 {% block title %}{{ player.name }}, Week {{ week }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('player.player_detail', player_id=player.player_id, season=season) }}">Back to {{ player.name }}</a></p>
+<p class="back"><a href="{{ url_for('player.player_detail', player_id=player.player_id, season=season) }}">Back to {{ player.name }}</a></p>
 
 <h1>{{ player.name }} as of Week {{ week }}, {{ season }}</h1>
 
-<form method="GET" action="{{ url_for('player.player_snapshot', player_id=player.player_id) }}">
+<form class="panel" method="GET" action="{{ url_for('player.player_snapshot', player_id=player.player_id) }}">
     <label for="season">Season:</label>
     {{ season_select(seasons, season) }}
     <label for="week">Week:</label>
@@ -22,7 +22,7 @@
 
 <h2>Week {{ week }} Game</h2>
 {% if week_game %}
-<table border="1" cellpadding="8">
+<table class="details">
     <tr><th>Played for</th><td><a href="{{ url_for('player.team_detail', team_id=week_game.team_id) }}">{{ week_game.played_for }}</a></td></tr>
     <tr><th>Opponent</th><td>{{ matchup(week_game.site, week_game.opponent_id, week_game.opponent) }} ({{ week_game.site }})</td></tr>
     <tr><th>Date and venue</th><td>{{ week_game.game_date }}, {{ week_game.venue }}</td></tr>
@@ -31,7 +31,7 @@
     <tr><th>Touchdowns</th><td>{{ week_game.touchdowns }}</td></tr>
     <tr><th>Fantasy points</th><td>{{ week_game.fantasy_points }}</td></tr>
 </table>
-<p><a href="{{ url_for('player.game_detail', game_id=week_game.game_id) }}">Full box score for this game</a></p>
+<p class="back"><a href="{{ url_for('player.game_detail', game_id=week_game.game_id) }}">Full box score for this game</a></p>
 {% else %}
 <p>No game recorded for {{ player.name }} in Week {{ week }} of {{ season }}. That is a bye week or a game he missed.</p>
 {% if last_seen %}
@@ -45,7 +45,7 @@
 
 <h2>Season to Date Through Week {{ week }}</h2>
 {% if standing and standing.games > 0 %}
-<table border="1" cellpadding="8">
+<table class="details">
     <tr><th>Games played</th><td>{{ standing.games }}</td></tr>
     <tr><th>Total yards</th><td>{{ standing.yards }}</td></tr>
     <tr><th>Total touchdowns</th><td>{{ standing.touchdowns }}</td></tr>

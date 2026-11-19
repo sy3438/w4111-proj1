@@ -646,7 +646,8 @@ def compare_players():
         for metric in ("games", "yards", "touchdowns", "points",
                        "avg_points", "best_game"):
             values = [r[metric] for r in summary if r[metric] is not None]
-            if len(values) > 1:
+            # Skip columns where everyone is tied; there is no leader.
+            if len(set(values)) > 1:
                 best[metric] = max(values)
 
     return render_template(

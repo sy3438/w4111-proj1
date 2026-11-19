@@ -1,15 +1,23 @@
-<nav>
-    <strong>NFL:</strong>
-    <a href="{{ url_for('player.players') }}">Players</a> |
-    <a href="{{ url_for('player.compare_players') }}">Compare Players</a> |
-    <a href="{{ url_for('player.stats') }}">Game Stats</a> |
-    <a href="{{ url_for('player.teams') }}">NFL Teams</a> |
-    <a href="{{ url_for('player.games') }}">Games</a>
-    <br>
-    <strong>Fantasy:</strong>
-    <a href="{{ url_for('fantasy.leagues') }}">Leagues</a> |
-    <a href="{{ url_for('fantasy.managers') }}">Managers</a> |
-    <a href="{{ url_for('fantasy.rosters') }}">Rosters</a> |
-    <a href="{{ url_for('fantasy.roster_rankings') }}">Roster Rankings</a>
+{# Site navigation. A link is marked current when the page being shown
+   is one of the endpoints listed for it. #}
+{% macro nav_link(label, endpoint, also=()) -%}
+<a href="{{ url_for(endpoint) }}"
+   {%- if request.endpoint == endpoint or request.endpoint in also %} aria-current="page"{% endif %}>{{ label }}</a>
+{%- endmacro %}
+<nav aria-label="Site">
+    <div class="nav-group">
+        <span class="nav-label">NFL</span>
+        {{ nav_link("Players", "player.players", ["player.player_detail", "player.player_snapshot"]) }}
+        {{ nav_link("Compare", "player.compare_players") }}
+        {{ nav_link("Game Stats", "player.stats") }}
+        {{ nav_link("Teams", "player.teams", ["player.team_detail"]) }}
+        {{ nav_link("Games", "player.games", ["player.game_detail"]) }}
+    </div>
+    <div class="nav-group">
+        <span class="nav-label">Fantasy</span>
+        {{ nav_link("Leagues", "fantasy.leagues") }}
+        {{ nav_link("Managers", "fantasy.managers") }}
+        {{ nav_link("Rosters", "fantasy.rosters", ["fantasy.roster_detail", "fantasy.create_roster", "fantasy.roster_snapshots", "fantasy.snapshot_detail"]) }}
+        {{ nav_link("Rankings", "fantasy.roster_rankings") }}
+    </div>
 </nav>
-<hr>

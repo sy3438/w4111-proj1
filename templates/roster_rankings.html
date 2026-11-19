@@ -1,68 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Roster Rankings{% endblock %}
+{% block content %}
+<h1>Fantasy Roster Rankings</h1>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Roster Rankings</title>
-</head>
-<body>
-    <a href="/rosters">Back to Rosters</a>
+<form class="panel" method="GET" action="{{ url_for('fantasy.roster_rankings') }}">
+    <label for="league_id">Select League:</label>
 
-    <h1>Fantasy Roster Rankings</h1>
+    <select name="league_id" id="league_id">
+        {% for league in leagues %}
+        <option value="{{ league.league_id }}"
+            {% if selected_league and league.league_id == selected_league.league_id %}selected{% endif %}>
+            {{ league.league_name }}
+        </option>
+        {% endfor %}
+    </select>
 
-    <form method="GET" action="/rosters/rankings">
-        <label for="league_id">Select League:</label>
+    <button type="submit">View Rankings</button>
+</form>
 
-        <select name="league_id" id="league_id">
-            {% for league in leagues %}
-            <option value="{{ league.league_id }}"
-                {% if selected_league and
-                      league.league_id == selected_league.league_id %}
-                    selected
-                {% endif %}>
-                {{ league.league_name }}
-            </option>
-            {% endfor %}
-        </select>
+{% if selected_league %}
+<h2>{{ selected_league.league_name }}</h2>
 
-        <button type="submit">View Rankings</button>
-    </form>
-
-    {% if selected_league %}
-    <h2>{{ selected_league.league_name }}</h2>
-
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>Rank</th>
-                <th>Team</th>
-                <th>Manager</th>
-                <th>Players</th>
-                <th>Total Fantasy Points</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for roster in rankings %}
-            <tr>
-                <td>{{ loop.index }}</td>
-                <td>
-                    <a href="{{ url_for('fantasy.roster_detail',
-                                      roster_id=roster.roster_id) }}">
-                        {{ roster.team_name }}
-                    </a>
-                </td>
-                <td>{{ roster.manager_name }}</td>
-                <td>{{ roster.player_count }}</td>
-                <td>{{ roster.total_points }}</td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="5">No rosters found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p>No leagues available.</p>
-    {% endif %}
-</body>
-</html>
+<table>
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Team</th>
+            <th>Manager</th>
+            <th>Players</th>
+            <th>Total Fantasy Points</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for roster in rankings %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+                <a href="{{ url_for('fantasy.roster_detail', roster_id=roster.roster_id) }}">{{ roster.team_name }}</a>
+            </td>
+            <td>{{ roster.manager_name }}</td>
+            <td>{{ roster.player_count }}</td>
+            <td>{{ roster.total_points }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No rosters found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No leagues available.</p>
+{% endif %}
+{% endblock %}

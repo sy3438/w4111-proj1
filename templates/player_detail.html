@@ -1,8 +1,8 @@
-{% extends "nfl_base.html" %}
+{% extends "base.html" %}
 {% from "_forms.html" import season_select, week_select, team_select, matchup %}
 {% block title %}{{ player.name }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('player.players') }}">Back to Players</a></p>
+<p class="back"><a href="{{ url_for('player.players') }}">Back to Players</a></p>
 
 <h1>{{ player.name }}</h1>
 <p>
@@ -14,7 +14,7 @@
 <p>Season fantasy points: {{ player.current_fantasy_points }}</p>
 
 <h2>Point-in-Time Snapshot</h2>
-<form method="GET" action="{{ url_for('player.player_snapshot', player_id=player.player_id) }}">
+<form class="panel" method="GET" action="{{ url_for('player.player_snapshot', player_id=player.player_id) }}">
     <label for="snap_season">See this player as of season</label>
     {{ season_select(seasons, f.season, id="snap_season") }}
     <label for="week">week</label>
@@ -23,7 +23,7 @@
 </form>
 
 <h2>Game Log</h2>
-<form method="GET" action="{{ url_for('player.player_detail', player_id=player.player_id) }}">
+<form class="panel" method="GET" action="{{ url_for('player.player_detail', player_id=player.player_id) }}">
     <label for="season">Season:</label>
     {{ season_select(seasons, f.season) }}
 
@@ -43,8 +43,7 @@
     <button type="submit">Apply</button>
 </form>
 
-<br>
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr>
             <th>Week</th>
@@ -96,7 +95,7 @@
 </table>
 
 <h2>Fantasy Rosters</h2>
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr><th>League</th><th>Scoring</th><th>Fantasy Team</th><th>Manager</th></tr>
     </thead>
@@ -115,7 +114,7 @@
 </table>
 
 <h2>Saved Roster Snapshots Including {{ player.name }}</h2>
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr><th>Fantasy Team</th><th>Season</th><th>Week</th><th>Captured</th><th></th></tr>
     </thead>
@@ -135,7 +134,7 @@
 </table>
 
 <h2>Update Status or Trade</h2>
-<form method="POST" action="{{ url_for('player.update_player', player_id=player.player_id) }}">
+<form class="panel" method="POST" action="{{ url_for('player.update_player', player_id=player.player_id) }}">
     <label for="health_status">Health:</label>
     <select name="health_status" id="health_status">
         {% for h in health_options %}
@@ -148,5 +147,5 @@
 
     <button type="submit">Save</button>
 </form>
-<p>Past games keep the team he played for at the time, so the game log and snapshots stay accurate after a trade.</p>
+<p class="muted">Past games keep the team he played for at the time, so the game log and snapshots stay accurate after a trade.</p>
 {% endblock %}

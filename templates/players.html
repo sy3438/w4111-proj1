@@ -1,10 +1,10 @@
-{% extends "nfl_base.html" %}
+{% extends "base.html" %}
 {% from "_forms.html" import season_select, week_select, team_select, value_select %}
 {% block title %}NFL Players{% endblock %}
 {% block content %}
 <h1>NFL Players</h1>
 
-<form method="GET" action="{{ url_for('player.players') }}">
+<form class="panel" method="GET" action="{{ url_for('player.players') }}">
     <p>
         <label for="q">Name:</label>
         <input type="search" id="q" name="q" value="{{ f.q }}" maxlength="100" placeholder="e.g. Allen">
@@ -46,7 +46,7 @@
 
     <p>{{ rows|length }} player{{ "" if rows|length == 1 else "s" }} found. Tick players to compare them.</p>
 
-    <table border="1" cellpadding="8">
+    <table>
         <thead>
             <tr>
                 <th>Compare</th>
@@ -86,7 +86,7 @@
 </form>
 
 <h2>Add a Player</h2>
-<form method="POST" action="{{ url_for('player.add_player') }}">
+<form class="panel" method="POST" action="{{ url_for('player.add_player') }}">
     <p>
         <label for="new_name">Name:</label>
         <input type="text" id="new_name" name="name" maxlength="100" required>

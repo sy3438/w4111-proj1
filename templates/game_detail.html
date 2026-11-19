@@ -1,7 +1,7 @@
-{% extends "nfl_base.html" %}
+{% extends "base.html" %}
 {% block title %}{{ game.away_team }} at {{ game.home_team }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('player.games', season=game.season, week=game.week) }}">Back to Week {{ game.week }} Games</a></p>
+<p class="back"><a href="{{ url_for('player.games', season=game.season, week=game.week) }}">Back to Week {{ game.week }} Games</a></p>
 
 <h1>
     <a href="{{ url_for('player.team_detail', team_id=game.away_id, season=game.season) }}">{{ game.away_team }}</a>
@@ -12,7 +12,7 @@
 
 {% for side in sides %}
 <h2>{{ side.label }}: {{ side.team_name }}</h2>
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr>
             <th>Player</th><th>Position</th><th>Health</th>
@@ -32,7 +32,7 @@
                 <form method="POST"
                       action="{{ url_for('player.delete_stat_line', game_id=game.game_id, stat_id=line.stat_id) }}"
                       onsubmit="return confirm('Delete this stat line?');">
-                    <button type="submit">Delete</button>
+                    <button type="submit" class="danger">Delete</button>
                 </form>
             </td>
         </tr>
@@ -56,7 +56,7 @@
 
 <h2>Record a Stat Line</h2>
 {% if eligible %}
-<form method="POST" action="{{ url_for('player.add_stat_line', game_id=game.game_id) }}">
+<form class="panel" method="POST" action="{{ url_for('player.add_stat_line', game_id=game.game_id) }}">
     <p>
         <label for="player_id">Player:</label>
         <select name="player_id" id="player_id" required>
@@ -83,7 +83,7 @@
         <button type="submit">Record</button>
     </p>
 </form>
-<p>Only players on {{ game.away_team }} or {{ game.home_team }} without a stat line for this game are listed.</p>
+<p class="muted">Only players on {{ game.away_team }} or {{ game.home_team }} without a stat line for this game are listed.</p>
 {% else %}
 <p>Every player on these two teams already has a stat line for this game.</p>
 {% endif %}

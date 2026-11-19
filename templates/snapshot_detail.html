@@ -1,55 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Snapshot {{ snapshot.snapshot_id }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('fantasy.roster_snapshots', roster_id=snapshot.roster_id) }}">Back to Snapshots</a></p>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Snapshot {{ snapshot.snapshot_id }}</title>
-</head>
-<body>
-    <a href="{{ url_for('fantasy.roster_snapshots',
-                        roster_id=snapshot.roster_id) }}">
-        Back to Snapshots
-    </a>
+<h1>{{ snapshot.team_name }}</h1>
 
-    <h1>{{ snapshot.team_name }}</h1>
+<table class="details">
+    <tr><th>League</th><td>{{ snapshot.league_name }}</td></tr>
+    <tr><th>Season</th><td>{{ snapshot.season }}</td></tr>
+    <tr><th>Week</th><td>{{ snapshot.week }}</td></tr>
+    <tr><th>Snapshot Created</th><td>{{ snapshot.captured_at }}</td></tr>
+</table>
 
-    <p>League: {{ snapshot.league_name }}</p>
-    <p>Season: {{ snapshot.season }}</p>
-    <p>Week: {{ snapshot.week }}</p>
-    <p>Snapshot Created: {{ snapshot.captured_at }}</p>
+<h2>Players in This Snapshot</h2>
 
-    <h2>Players in This Snapshot</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Position</th>
+            <th>Yards Through Week</th>
+            <th>Touchdowns Through Week</th>
+            <th>Fantasy Points Through Week</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for player in players %}
+        <tr>
+            <td>
+                <a href="{{ url_for('player.player_snapshot', player_id=player.player_id, season=snapshot.season, week=snapshot.week) }}">{{ player.name }}</a>
+            </td>
+            <td>{{ player.position }}</td>
+            <td>{{ player.total_yards }}</td>
+            <td>{{ player.total_touchdowns }}</td>
+            <td>{{ player.total_points }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No players in this snapshot.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Position</th>
-                <th>Yards Through Week</th>
-                <th>Touchdowns Through Week</th>
-                <th>Fantasy Points Through Week</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for player in players %}
-            <tr>
-                <td>{{ player.name }}</td>
-                <td>{{ player.position }}</td>
-                <td>{{ player.total_yards }}</td>
-                <td>{{ player.total_touchdowns }}</td>
-                <td>{{ player.total_points }}</td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="5">No players in this snapshot.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-    <h2>Total Fantasy Points: {{ total_points }}</h2>
-    <p>
-        Totals use recorded games from the beginning of
-        the selected season through the selected week.
-    </p>
-</body>
-</html>
+<h2>Total Fantasy Points: {{ total_points }}</h2>
+<p class="muted">
+    Totals use recorded games from the beginning of
+    the selected season through the selected week.
+</p>
+{% endblock %}

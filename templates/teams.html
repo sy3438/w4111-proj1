@@ -1,10 +1,10 @@
-{% extends "nfl_base.html" %}
+{% extends "base.html" %}
 {% from "_forms.html" import season_select, value_select %}
 {% block title %}NFL Teams{% endblock %}
 {% block content %}
 <h1>NFL Teams</h1>
 
-<form method="GET" action="{{ url_for('player.teams') }}">
+<form class="panel" method="GET" action="{{ url_for('player.teams') }}">
     <label for="conference">Conference:</label>
     {{ value_select("conference", conferences, f.conference, "All conferences") }}
 
@@ -24,8 +24,7 @@
     <button type="submit">Apply</button>
 </form>
 
-<br>
-<table border="1" cellpadding="8">
+<table>
     <thead>
         <tr>
             <th>Team</th>
